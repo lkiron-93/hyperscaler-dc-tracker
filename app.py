@@ -569,18 +569,31 @@ with tab4:
         if meta_parts:
             st.markdown(f"*{' · '.join(meta_parts)}*")
 
+        # Status flags and change log
+        flags = safe_str(proj.get('status_flags', ''))
+        changelog = safe_str(proj.get('status_change_log', ''))
+        if flags:
+            flag_badges = " ".join([f"`{f.strip()}`" for f in flags.split(";")])
+            st.markdown(f"**🏷️ Status Flags:** {flag_badges}")
+        if changelog:
+            with st.expander("📜 Status Change Log"):
+                for entry in changelog.split(". "):
+                    entry = entry.strip()
+                    if entry:
+                        st.markdown(f"- {entry}.")
+
     st.markdown("")
 
     # Full Database Table
     st.markdown("##### 📄 Full Project Database")
-    display_cols = ['company', 'project_name', 'city', 'state', 'status',
+    display_cols = ['company', 'project_name', 'city', 'state', 'status', 'status_flags',
                     'phase1_investment_B', 'total_estimated_investment_B', 'capacity_mw',
                     'power_source', 'community_opposition', 'confidence', 'last_updated', 'notes']
     available_cols = [c for c in display_cols if c in filtered.columns]
     display_df = filtered[available_cols].sort_values(['company', 'total_estimated_investment_B'], ascending=[True, False])
     col_rename = {
         'company': 'Company', 'project_name': 'Project', 'city': 'City', 'state': 'State',
-        'status': 'Status', 'phase1_investment_B': 'Phase 1 ($B)', 'total_estimated_investment_B': 'Total ($B)',
+        'status': 'Status', 'status_flags': 'Flags', 'phase1_investment_B': 'Phase 1 ($B)', 'total_estimated_investment_B': 'Total ($B)',
         'capacity_mw': 'MW', 'power_source': 'Power', 'community_opposition': 'Opposition',
         'confidence': 'Conf.', 'last_updated': 'Updated', 'notes': 'Notes',
     }
@@ -652,8 +665,8 @@ with tab5:
 st.markdown("---")
 st.markdown("""
 <div style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:1rem 0;">
-    <strong>Hyperscaler Data Center Tracker v2.0</strong> — 8 AI compute companies: Meta, AWS, Microsoft, Google, Oracle/Stargate, xAI, CoreWeave, Lambda.<br>
-    66 projects across 26 states · Phase-segmented financials, energy sourcing, municipal approvals, and data confidence tracking.<br>
+    <strong>Hyperscaler Data Center Tracker v2.1</strong> — 8 AI compute companies: Meta, AWS, Microsoft, Google, Oracle/Stargate, xAI, CoreWeave, Lambda.<br>
+    66 projects across 26 states · 40-column schema with status flags and change logs · Last data refresh: March 6, 2026.<br>
     Sources: SEC filings, press releases, municipal records, trade press (DCD, DCF, CNBC, Bloomberg) · Not investment advice.<br>
     Edit <code>data_centers_v2.csv</code> to add/update projects · <a href="https://emma.msrb.org" target="_blank">EMMA</a> · <a href="https://www.sec.gov/cgi-bin/browse-edgar" target="_blank">EDGAR</a>
 </div>
